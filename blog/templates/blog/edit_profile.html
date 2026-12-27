@@ -1,0 +1,70 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Настройки профиля | MY BLOG</title>
+    <link rel="stylesheet" href="{% static 'blog/style.css' %}">
+</head>
+<body class="home-page">
+
+<header>
+    <div class="logo">MY BLOG</div>
+    <nav>
+        <a href="/">Главная</a>
+        <a href="{% url 'profile' %}">Мой профиль</a>
+    </nav>
+</header>
+
+<main class="container">
+    <div class="article">
+
+        <h1>Настройки профиля</h1>
+
+        {% if error %}
+            <p style="color: #ff718c;">{{ error }}</p>
+        {% endif %}
+
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <label>Ваше имя</label>
+            <input
+                type="text"
+                name="first_name"
+                value="{{ request.user.first_name }}"
+                placeholder="Введите ваше имя"
+            >
+
+            <label>Логин</label>
+            <input
+                type="text"
+                name="username"
+                value="{{ request.user.username }}"
+                required
+            >
+
+            <label>Фотография профиля</label>
+
+            {% if profile.avatar %}
+                <p>
+                    <img src="{{ profile.avatar.url }}"
+                         width="100"
+                         alt="Аватар">
+                </p>
+            {% endif %}
+
+            <input type="file" name="avatar" accept="image/*">
+
+            <button type="submit">Сохранить изменения</button>
+        </form>
+
+    </div>
+</main>
+
+<footer>© 2026 MY BLOG</footer>
+
+</body>
+</html>

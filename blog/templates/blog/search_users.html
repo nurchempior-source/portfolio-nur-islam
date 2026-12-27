@@ -1,0 +1,209 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Поиск пользователей | MY BLOG</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px 15px;
+            background: #100d20;
+            color: white;
+            font-family: Arial, sans-serif;
+        }
+
+        .container {
+            max-width: 750px;
+            margin: auto;
+            padding: 25px;
+            background: #1c1731;
+            border: 1px solid #392d5d;
+            border-radius: 18px;
+        }
+
+        h1 {
+            color: #c5a8ff;
+        }
+
+        .back {
+            color: #bca5ff;
+            text-decoration: none;
+        }
+
+        .search-form {
+            display: flex;
+            gap: 10px;
+            margin: 25px 0;
+        }
+
+        .search-form input {
+            flex: 1;
+            min-width: 0;
+            padding: 14px;
+            border: 1px solid #514078;
+            border-radius: 10px;
+            background: #171327;
+            color: white;
+            font-size: 15px;
+        }
+
+        .search-form button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 10px;
+            background: #8957d5;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .user-card {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 16px;
+            margin-top: 12px;
+            background: #292140;
+            border-radius: 13px;
+        }
+
+        .avatar {
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            object-fit: cover;
+            background: #514078;
+        }
+
+        .user-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .username {
+            font-weight: bold;
+            color: white;
+        }
+
+        .login {
+            margin-top: 6px;
+            color: #b8aecb;
+            font-size: 13px;
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .actions a {
+            padding: 9px 12px;
+            border-radius: 9px;
+            background: #7047bd;
+            color: white;
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        .empty {
+            text-align: center;
+            color: #b8aecb;
+            padding: 30px 10px;
+        }
+
+        @media (max-width: 500px) {
+            .user-card {
+                flex-wrap: wrap;
+            }
+
+            .actions {
+                width: 100%;
+                padding-left: 70px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <a href="{% url 'home' %}" class="back">← На главную</a>
+
+    <h1>Поиск пользователей</h1>
+
+    <form method="GET" class="search-form">
+        <input
+            type="text"
+            name="q"
+            value="{{ query }}"
+            placeholder="Введите имя или логин..."
+        >
+        <button type="submit">Найти</button>
+    </form>
+
+    {% if query %}
+
+        <h3>Результаты поиска: {{ users|length }}</h3>
+
+        {% for person in users %}
+
+            <div class="user-card">
+
+                {% if person.profile.avatar %}
+                    <img src="{{ person.profile.avatar.url }}" class="avatar">
+                {% else %}
+                    <div class="avatar"></div>
+                {% endif %}
+
+                <div class="user-info">
+                    <div class="username">
+                        {{ person.first_name|default:person.username }}
+                    </div>
+
+                    <div class="login">
+                        @{{ person.username }}
+                    </div>
+                </div>
+
+                <div class="actions">
+                    <a href="{% url 'user_profile' person.id %}">
+                        Профиль
+                    </a>
+
+                    <a href="{% url 'dialog' person.id %}">
+                        Написать
+                    </a>
+                </div>
+
+            </div>
+
+        {% empty %}
+
+            <div class="empty">
+                <h3>Пользователи не найдены</h3>
+                <p>Попробуйте изменить поисковый запрос.</p>
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="empty">
+            <h3>Найдите друзей в MY BLOG</h3>
+            <p>Введите имя или логин пользователя.</p>
+        </div>
+
+    {% endif %}
+
+</div>
+
+</body>
+</html>

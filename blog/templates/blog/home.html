@@ -1,0 +1,205 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MY BLOG</title>
+    <link rel="stylesheet" href="{% static 'blog/style.css' %}">
+</head>
+
+<body class="home-page">
+
+<header>
+    <div class="logo">MY BLOG</div>
+
+    <nav>
+        <a href="{% url 'home' %}">Главная</a>
+        <a href="/admin/">Админ</a>
+
+        {% if user.is_authenticated %}
+            <span>Привет, {{ user.username }}!</span>
+
+            <a href="{% url 'profile' %}">Мой профиль</a>
+
+            <a href="{% url 'search_users' %}">
+                Поиск пользователей
+            </a>
+
+            <a href="{% url 'messages_list' %}">
+                Сообщения
+            </a>
+
+            <a href="{% url 'notifications' %}">
+                Уведомления
+                {% if unread_notifications_count %}
+                    <span class="notification-badge">
+                        {{ unread_notifications_count }}
+                    </span>
+                {% endif %}
+            </a>
+
+            <a href="{% url 'create_article' %}">Создать пост</a>
+            <a href="{% url 'logout' %}">Выйти</a>
+
+        {% else %}
+            <a href="{% url 'login' %}">Войти</a>
+            <a href="{% url 'register' %}">Регистрация</a>
+        {% endif %}
+    </nav>
+</header>
+
+<main class="container">
+
+    <h1>Добро пожаловать в MY BLOG!</h1>
+
+    <p class="subtitle">
+        Истории, идеи и интересные публикации
+    </p>
+
+    {% for article in articles %}
+
+        <div class="article">
+
+            <h2>{{ article.title }}</h2>
+
+            <p>{{ article.content|linebreaksbr }}</p>
+
+            {% if article.image %}
+                <div class="post-media">
+                    <img src="{{ article.image.url }}" alt="Фото публикации">
+                </div>
+            {% endif %}
+
+            {% if article.video %}
+                <div class="post-media">
+                    <video controls preload="metadata">
+                        <source src="{{ article.video.url }}">
+                        Ваш браузер не поддерживает видео.
+                    </video>
+                </div>
+            {% endif %}
+
+            <small>
+                Автор:
+                <a href="{% url 'user_profile' article.author.id %}" class="profile-link">
+                    {{ article.author.username }}
+                </a>
+                |
+                {{ article.created_at|date:"d.m.Y" }}
+            </small>
+
+            <div class="likes-section">
+
+                {% if user.is_authenticated %}
+
+                    <form method="POST" action="{% url 'like_article' article.id %}">
+                        {% csrf_token %}
+
+                        {% if article.user_liked %}
+                            <button type="submit" class="like-button liked">
+                                ❤️ {{ article.likes.count }}
+                            </button>
+                        {% else %}
+                            <button type="submit" class="like-button">
+                                🤍 {{ article.likes.count }}
+                            </button>
+                        {% endif %}
+                    </form>
+
+                {% else %}
+                    <p>❤️ {{ article.likes.count }} лайков</p>
+                {% endif %}
+
+            </div>
+
+            {% if user.is_authenticated and user == article.author %}
+
+                <div class="article-actions">
+                    <a class="btn" href="{% url 'edit_article' article.id %}">
+                        Редактировать
+                    </a>
+
+                    <a class="btn delete-btn" href="{% url 'delete_article' article.id %}">
+                        Удалить
+                    </a>
+                </div>
+
+            {% endif %}
+
+            <div class="comments-section">
+
+                <h3>
+                    Комментарии ({{ article.comments.count }})
+                </h3>
+
+                {% for comment in article.comments.all %}
+
+                    <div class="comment-item">
+
+                        <strong>
+                            <a href="{% url 'user_profile' comment.author.id %}" class="profile-link">
+                                {{ comment.author.username }}
+                            </a>
+                        </strong>
+
+                        <p>{{ comment.text|linebreaksbr }}</p>
+
+                        <small>
+                            {{ comment.created_at|date:"d.m.Y H:i" }}
+                        </small>
+
+                    </div>
+
+                {% empty %}
+                    <p>Пока нет комментариев. Будьте первым!</p>
+                {% endfor %}
+
+                {% if user.is_authenticated %}
+
+                    <form method="POST" class="comment-form">
+                        {% csrf_token %}
+
+                        <input type="hidden" name="article_id" value="{{ article.id }}">
+
+                        <textarea name="comment"
+                                  placeholder="Напишите комментарий..."
+                                  rows="3"
+                                  required></textarea>
+
+                        <button type="submit">Отправить</button>
+                    </form>
+
+                {% else %}
+
+                    <p>
+                        <a href="{% url 'login' %}">Войдите</a>,
+                        чтобы оставить комментарий.
+                    </p>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    {% empty %}
+
+        <div class="article">
+            <h2>Пока публикаций нет</h2>
+            <p>Скоро здесь появятся интересные публикации!</p>
+        </div>
+
+    {% endfor %}
+
+</main>
+
+<footer>
+    © 2026 MY BLOG | Создано на Django
+</footer>
+
+</body>
+</html>
+
+

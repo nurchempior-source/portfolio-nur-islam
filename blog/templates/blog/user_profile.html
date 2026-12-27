@@ -1,0 +1,208 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Профиль | MY BLOG</title>
+    <link rel="stylesheet" href="{% static 'blog/style.css' %}">
+    <style>
+        .profile-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .message-button {
+            display: inline-block;
+            padding: 12px 22px;
+            border-radius: 10px;
+            background: #8957d5;
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .message-button:hover {
+            background: #a276ec;
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+
+<body class="home-page">
+
+<header>
+    <div class="logo">MY BLOG</div>
+    <nav>
+        <a href="{% url 'home' %}">Главная</a>
+        <a href="{% url 'profile' %}">Мой профиль</a>
+        <a href="{% url 'messages_list' %}">Сообщения</a>
+        <a href="{% url 'notifications' %}">Уведомления</a>
+        <a href="{% url 'logout' %}">Выйти</a>
+    </nav>
+</header>
+
+<main class="container">
+
+    <h1>Профиль пользователя</h1>
+
+    <div class="article profile-card">
+
+        <div class="profile-avatar">
+            {% if profile_user.profile.avatar %}
+                <img src="{{ profile_user.profile.avatar.url }}" alt="Аватар">
+            {% else %}
+                <div class="avatar-placeholder">
+                    {{ profile_user.username|first|upper }}
+                </div>
+            {% endif %}
+        </div>
+
+        <h2>
+            {% if profile_user.first_name %}
+                {{ profile_user.first_name }}
+            {% else %}
+                {{ profile_user.username }}
+            {% endif %}
+        </h2>
+
+        <p>Логин: {{ profile_user.username }}</p>
+        <p>Участник MY BLOG</p>
+
+        <div class="profile-stats">
+
+            <div class="stat-link">
+                <strong>{{ articles|length }}</strong>
+                <span>Публикации</span>
+            </div>
+
+            <a href="{% url 'followers_list' profile_user.id %}" class="stat-link">
+                <strong>{{ followers_count }}</strong>
+                <span>Подписчики</span>
+            </a>
+
+            <a href="{% url 'following_list' profile_user.id %}" class="stat-link">
+                <strong>{{ following_count }}</strong>
+                <span>Подписки</span>
+            </a>
+
+        </div>
+
+        {% if request.user != profile_user %}
+
+            <div class="profile-buttons">
+
+                <form method="POST" action="{% url 'follow_user' profile_user.id %}">
+                    {% csrf_token %}
+
+                    {% if is_following %}
+                        <button type="submit" class="btn">
+                            Отписаться
+                        </button>
+                    {% else %}
+                        <button type="submit" class="btn">
+                            Подписаться
+                        </button>
+                    {% endif %}
+                </form>
+
+                <a href="{% url 'dialog' profile_user.id %}" class="message-button">
+                    Написать сообщение
+                </a>
+
+            </div>
+
+        {% else %}
+
+            <a class="btn" href="{% url 'edit_profile' %}">
+                Настройки профиля
+            </a>
+
+        {% endif %}
+
+    </div>
+
+    <h2>Публикации пользователя</h2>
+
+    {% for article in articles %}
+
+        <div class="article">
+
+            <h2>{{ article.title }}</h2>
+
+            <p>{{ article.content|linebreaksbr }}</p>
+
+            {% if article.image %}
+                <div class="post-media">
+                    <img src="{{ article.image.url }}" alt="Фото публикации">
+                </div>
+            {% endif %}
+
+            {% if article.video %}
+                <div class="post-media">
+                    <video controls preload="metadata">
+                        <source src="{{ article.video.url }}">
+                        Ваш браузер не поддерживает видео.
+                    </video>
+                </div>
+            {% endif %}
+
+            <small>
+                {{ article.created_at|date:"d.m.Y H:i" }}
+            </small>
+
+            <div class="likes-section">
+                ❤️ {{ article.likes.count }} лайков
+            </div>
+
+            <div class="comments-section">
+
+                <h3>Комментарии ({{ article.comments.count }})</h3>
+
+                {% for comment in article.comments.all %}
+
+                    <div class="comment-item">
+
+                        <strong>
+                            <a href="{% url 'user_profile' comment.author.id %}" class="profile-link">
+                                {{ comment.author.username }}
+                            </a>
+                        </strong>
+
+                        <p>{{ comment.text|linebreaksbr }}</p>
+
+                        <small>
+                            {{ comment.created_at|date:"d.m.Y H:i" }}
+                        </small>
+
+                    </div>
+
+                {% empty %}
+
+                    <p>Пока нет комментариев.</p>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+    {% empty %}
+
+        <div class="article">
+            <p>У пользователя пока нет публикаций.</p>
+        </div>
+
+    {% endfor %}
+
+</main>
+
+<footer>© 2026 MY BLOG | Создано на Django</footer>
+
+</body>
+</html>

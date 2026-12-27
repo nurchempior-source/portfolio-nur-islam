@@ -1,0 +1,28 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Удалить статью</title>
+    <link rel="stylesheet" href="{% static 'blog/style.css' %}">
+</head>
+<body>
+
+<div class="container">
+    <h1>Удаление статьи</h1>
+
+    <div class="article">
+        <h2>{{ article.title }}</h2>
+        <p>Вы действительно хотите удалить эту статью?</p>
+    </div>
+
+    <form method="POST">
+        {% csrf_token %}
+        <button type="submit">Да, удалить</button>
+        <a href="/">Отмена</a>
+    </form>
+</div>
+
+</body>
+</html>

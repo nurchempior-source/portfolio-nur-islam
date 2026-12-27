@@ -1,0 +1,75 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Уведомления | MY BLOG</title>
+    <link rel="stylesheet" href="{% static 'blog/style.css' %}">
+</head>
+
+<body class="home-page">
+
+<header>
+    <div class="logo">MY BLOG</div>
+    <nav>
+        <a href="{% url 'home' %}">Главная</a>
+        <a href="{% url 'profile' %}">Мой профиль</a>
+        <a href="{% url 'logout' %}">Выйти</a>
+    </nav>
+</header>
+
+<main class="container">
+
+    <h1>Мои уведомления</h1>
+
+    <div class="article">
+
+        {% for notification in notifications %}
+
+            <div class="comment-item {% if not notification.is_read %}notification-new{% endif %}">
+
+                <strong>
+                    <a href="{% url 'user_profile' notification.sender.id %}"
+                       class="profile-link">
+                        {{ notification.sender.username }}
+                    </a>
+                </strong>
+
+                {% if notification.notification_type == 'follow' %}
+                    <p>подписался на вас.</p>
+
+                {% elif notification.notification_type == 'like' %}
+                    <p>поставил лайк вашей публикации.</p>
+
+                {% elif notification.notification_type == 'comment' %}
+                    <p>прокомментировал вашу публикацию.</p>
+                {% endif %}
+
+                {% if notification.article %}
+                    <p>
+                        <strong>{{ notification.article.title }}</strong>
+                    </p>
+                {% endif %}
+
+                <small>
+                    {{ notification.created_at|date:"d.m.Y H:i" }}
+                </small>
+
+            </div>
+
+        {% empty %}
+
+            <p>Пока уведомлений нет.</p>
+
+        {% endfor %}
+
+    </div>
+
+</main>
+
+<footer>© 2026 MY BLOG</footer>
+
+</body>
+</html>

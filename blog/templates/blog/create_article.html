@@ -1,0 +1,48 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Новая публикация | MY BLOG</title>
+    <link rel="stylesheet" href="{% static 'blog/style.css' %}">
+</head>
+<body class="home-page">
+
+<header>
+    <div class="logo">MY BLOG</div>
+    <nav>
+        <a href="/">Главная</a>
+        <a href="{% url 'profile' %}">Мой профиль</a>
+    </nav>
+</header>
+
+<main class="container">
+    <div class="article">
+        <h1>Создать публикацию</h1>
+
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <label>Заголовок</label>
+            <input type="text" name="title" required>
+
+            <label>Текст публикации</label>
+            <textarea name="content" rows="6" required></textarea>
+
+            <label>Загрузить фотографию</label>
+            <input type="file" name="image" accept="image/*">
+
+            <label>Загрузить видео</label>
+            <input type="file" name="video" accept="video/*">
+
+            <button type="submit">Опубликовать</button>
+        </form>
+    </div>
+</main>
+
+<footer>© 2026 MY BLOG</footer>
+
+</body>
+</html>

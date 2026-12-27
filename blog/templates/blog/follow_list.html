@@ -1,0 +1,68 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ list_title }} | MY BLOG</title>
+    <link rel="stylesheet" href="{% static 'blog/style.css' %}">
+</head>
+
+<body class="home-page">
+
+<header>
+    <div class="logo">MY BLOG</div>
+    <nav>
+        <a href="{% url 'home' %}">Главная</a>
+        <a href="{% url 'profile' %}">Мой профиль</a>
+    </nav>
+</header>
+
+<main class="container">
+
+    <h1>{{ list_title }}</h1>
+
+    <div class="article">
+        <h2>Пользователь: {{ profile_user.username }}</h2>
+
+        {% for follow in follows %}
+
+            <div class="comment-item">
+
+                {% if list_title == 'Подписчики' %}
+                    <strong>{{ follow.follower.username }}</strong>
+
+                    <a class="btn"
+                       href="{% url 'user_profile' follow.follower.id %}">
+                        Открыть профиль
+                    </a>
+                {% else %}
+                    <strong>{{ follow.following.username }}</strong>
+
+                    <a class="btn"
+                       href="{% url 'user_profile' follow.following.id %}">
+                        Открыть профиль
+                    </a>
+                {% endif %}
+
+            </div>
+
+        {% empty %}
+
+            <p>Пока здесь никого нет.</p>
+
+        {% endfor %}
+    </div>
+
+    <a class="btn" href="{% url 'user_profile' profile_user.id %}">
+        Вернуться в профиль
+    </a>
+
+</main>
+
+<footer>© 2026 MY BLOG</footer>
+
+</body>
+</html>
+
